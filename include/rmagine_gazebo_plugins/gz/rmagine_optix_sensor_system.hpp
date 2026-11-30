@@ -98,7 +98,8 @@ private:
 
 // GPU mirror of RmagineEmbreeSensorSystem -- see its header comment for the
 // gz-sim CustomSensor discovery rationale. Attached once per world;
-// discovers `<sensor type="custom" gz:type="rmagine_optix">`.
+// discovers `<sensor type="custom" gz:type="rmagine_optix">` and the
+// backend-neutral `gz:type="rmagine"`.
 class RmagineOptixSensorSystem
   : public gz::sim::System,
     public gz::sim::ISystemConfigure,

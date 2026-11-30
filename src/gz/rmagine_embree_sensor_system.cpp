@@ -316,7 +316,13 @@ namespace
 // known names, so an arbitrary string there would be rejected; `gz:type` is
 // a free-form, schema-unvalidated escape hatch read like any other
 // attribute/child via sdf::Element::Get.
+//
+// `rmagine` is backend-neutral: the map/sensor system loaded by the world
+// decides which backend simulates it, so the same robot description works
+// with Embree, OptiX, or Vulkan. The backend-specific tags remain supported
+// for existing worlds.
 constexpr const char *kGzTypeRmagineEmbree = "rmagine_embree";
+constexpr const char *kGzTypeRmagine = "rmagine";
 }  // namespace
 
 void RmagineEmbreeSensorSystem::Configure(
@@ -348,7 +354,7 @@ void RmagineEmbreeSensorSystem::PostUpdate(
       const std::string gz_type = elem
         ? elem->Get<std::string>("gz:type", std::string("")).first
         : std::string("");
-      if(gz_type != kGzTypeRmagineEmbree)
+      if(gz_type != kGzTypeRmagineEmbree && gz_type != kGzTypeRmagine)
       {
         return true;
       }

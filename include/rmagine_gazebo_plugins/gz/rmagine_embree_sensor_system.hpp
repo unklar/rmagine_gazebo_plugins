@@ -30,7 +30,8 @@ namespace rmagine_gazebo_plugins
 {
 
 // One of these is created per discovered `<sensor type="custom"
-// gz:type="rmagine_embree">` entity, owned by RmagineEmbreeSensorSystem --
+// gz:type="rmagine_embree">` (or backend-neutral `gz:type="rmagine"`) entity,
+// owned by RmagineEmbreeSensorSystem --
 // see that class's comment for why. Holds everything a per-sensor plugin
 // instance used to hold; the gz-transport node is shared across all
 // instances now (owned by the factory) rather than one per sensor. Publishes
@@ -125,7 +126,8 @@ private:
 
 // Attached once per world (like RmagineEmbreeMapSystem), NOT nested inside
 // each <sensor> -- discovers every `<sensor type="custom"
-// gz:type="rmagine_embree">` anywhere in the world via
+// gz:type="rmagine_embree">` or backend-neutral `gz:type="rmagine"` anywhere in
+// the world via
 // gz::sim::components::CustomSensor and owns one RmagineEmbreeSensorInstance
 // per discovered entity. This is the closest available analogue to Gazebo
 // Classic's GZ_REGISTER_STATIC_SENSOR-registered sensor types: gz-sensors'

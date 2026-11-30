@@ -357,8 +357,11 @@ void RmagineOptixSensorInstance::Update(
 
 namespace
 {
-// See the identical comment in rmagine_embree_sensor_system.cpp.
+// See the identical comment in rmagine_embree_sensor_system.cpp. Accept the
+// backend-neutral `rmagine` tag in addition to this backend's own tag so one
+// robot description works with any rmagine world.
 constexpr const char *kGzTypeRmagineOptix = "rmagine_optix";
+constexpr const char *kGzTypeRmagine = "rmagine";
 }  // namespace
 
 void RmagineOptixSensorSystem::Configure(
@@ -390,7 +393,7 @@ void RmagineOptixSensorSystem::PostUpdate(
       const std::string gz_type = elem
         ? elem->Get<std::string>("gz:type", std::string("")).first
         : std::string("");
-      if(gz_type != kGzTypeRmagineOptix)
+      if(gz_type != kGzTypeRmagineOptix && gz_type != kGzTypeRmagine)
       {
         return true;
       }
