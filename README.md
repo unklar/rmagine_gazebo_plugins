@@ -45,7 +45,7 @@ See [Architecture](#architecture) for the technical details.
 >
 > | ROS 2 | Gazebo |
 > |---|---|
-> | Lyrical | Gazebo 10 (`gz-sim10` via vendor packages) |
+> | Lyrical | Jetty (`gz-sim10`) |
 > | Jazzy | Harmonic (`gz-sim8`) |
 > | Humble | Fortress (`ignition-gazebo6`) |
 >
