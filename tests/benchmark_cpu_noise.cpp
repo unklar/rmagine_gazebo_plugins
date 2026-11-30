@@ -12,24 +12,28 @@ namespace
 constexpr size_t kRanges = 512 * 128;
 constexpr size_t kIterations = 2000;
 
-double Bench(CpuNoiseChain &chain, std::vector<float> &ranges)
+double Bench(CpuNoiseChain &chain, const std::vector<float> &base)
 {
-  // Warm up, including lazy table construction.
+  std::vector<float> ranges = base;
+
+  // Warm up, including lazy table construction. Reset to fresh ranges every
+  // time so uniform_dust sees the same distance distribution as a real scan.
   for(size_t i = 0; i < 50; ++i)
   {
+    ranges = base;
     chain.apply(ranges.data(), ranges.size());
   }
 
-  const auto start = std::chrono::steady_clock::now();
+  double total_ms = 0.0;
   for(size_t i = 0; i < kIterations; ++i)
   {
+    ranges = base;
+    const auto start = std::chrono::steady_clock::now();
     chain.apply(ranges.data(), ranges.size());
+    const auto stop = std::chrono::steady_clock::now();
+    total_ms += std::chrono::duration<double, std::milli>(stop - start).count();
   }
-  const auto stop = std::chrono::steady_clock::now();
-
-  const double seconds =
-    std::chrono::duration<double>(stop - start).count();
-  return seconds * 1000.0 / static_cast<double>(kIterations);
+  return total_ms / static_cast<double>(kIterations);
 }
 
 void FillRanges(std::vector<float> &ranges)

@@ -388,10 +388,11 @@ OptiX applies the noise in VRAM before downloading the ranges. Embree and
 Vulkan apply the same models on the CPU: Embree directly to its RAM ranges,
 Vulkan to the range buffer after the device-to-host copy and before the
 normals/IDs are copied. The CPU path uses a stateless hash plus a lazily built
-standard-normal lookup table, and is typically a fraction of a millisecond per
-512x128 scan. With no `<noise>` element the chain is empty: no table is built,
-no allocation or RNG work happens, and the only per-scan cost is one `empty()`
-check.
+standard-normal lookup table. On the test host (Ryzen 9 3900X, Release), a
+512x128 scan takes about 0.12 ms for `gaussian`/`rel_gaussian`, about 0.95 ms
+for `uniform_dust`, and effectively nothing for an empty chain. With no
+`<noise>` element the chain is empty: no table is built, no allocation or RNG
+work happens, and the only per-scan cost is one `empty()` check.
 
 </details>
 

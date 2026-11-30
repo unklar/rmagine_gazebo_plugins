@@ -165,6 +165,71 @@ void TestDeterministicPerSeedAndFrame()
                     first.size() * sizeof(float)) != 0);
 }
 
+void TestZeroStddevAppliesMean()
+{
+  std::vector<float> ranges(1024, 5.0f);
+  CpuNoiseChain chain({MakeGaussianNoise(0.5f, 0.0f)});
+  chain.apply(ranges.data(), ranges.size());
+
+  for(float value : ranges)
+  {
+    CHECK(std::fabs(value - 5.5f) < 1e-6f);
+  }
+}
+
+void TestUniformDustFractionalProbability()
+{
+  constexpr size_t kSamples = 1 << 20;
+  std::vector<float> ranges(kSamples, 10.0f);
+  CpuNoiseChain chain({MakeUniformDustNoise(0.01f, 0.5f)});
+  chain.apply(ranges.data(), ranges.size());
+
+  size_t changed = 0;
+  for(float value : ranges)
+  {
+    if(value != 10.0f)
+    {
+      ++changed;
+      CHECK(value >= 0.0f);
+      CHECK(value <= 10.0f);
+    }
+  }
+
+  const double p_hit = 1.0 - std::pow(1.0 - 0.01, 10.0);
+  const double p_return =
+    (1.0 - std::pow(0.5, 10.0)) / (10.0 * std::log(2.0));
+  const double expected = p_hit * p_return;
+  const double observed = static_cast<double>(changed) / kSamples;
+  CHECK(std::fabs(observed - expected) < 0.003);
+}
+
+void TestLayerOrder()
+{
+  constexpr size_t kSamples = 1 << 20;
+  std::vector<float> dust_then_offset(kSamples, 10.0f);
+  std::vector<float> offset_then_dust(kSamples, 10.0f);
+
+  CpuNoiseChain chain_a({
+    MakeUniformDustNoise(1.0f, 1.0f),
+    MakeGaussianNoise(1.0f, 0.0f)});
+  CpuNoiseChain chain_b({
+    MakeGaussianNoise(1.0f, 0.0f),
+    MakeUniformDustNoise(1.0f, 1.0f)});
+  chain_a.apply(dust_then_offset.data(), dust_then_offset.size());
+  chain_b.apply(offset_then_dust.data(), offset_then_dust.size());
+
+  float mean_a = 0.0f;
+  float stddev_a = 0.0f;
+  float mean_b = 0.0f;
+  float stddev_b = 0.0f;
+  Stats(dust_then_offset, mean_a, stddev_a);
+  Stats(offset_then_dust, mean_b, stddev_b);
+
+  CHECK(std::fabs(mean_a - 6.0f) < 0.02f);
+  CHECK(std::fabs(mean_b - 5.5f) < 0.02f);
+  CHECK(mean_a > mean_b + 0.3f);
+}
+
 void TestMaxRangeIsSkipped()
 {
   std::vector<float> ranges;
@@ -199,6 +264,9 @@ int main()
   TestRelGaussianScalesWithRange();
   TestUniformDustNoOpLayersAreDropped();
   TestUniformDustChangesRanges();
+  TestZeroStddevAppliesMean();
+  TestUniformDustFractionalProbability();
+  TestLayerOrder();
   TestDeterministicPerSeedAndFrame();
   TestMaxRangeIsSkipped();
 
