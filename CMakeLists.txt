@@ -6,7 +6,7 @@ add_compile_options(-std=c++17)
 set(CMAKE_CXX_STANDARD 17)
 
 option(RMAGINE_GAZEBO_PLUGINS_BUILD_TESTING "Build tests" ON)
-option(RMAGINE_GAZEBO_PLUGINS_BUILD_GT_LOCALIZATION "Build ground-truth localization node" OFF)
+option(RMAGINE_GAZEBO_PLUGINS_BUILD_GT_LOCALIZATION "Build ground-truth localization node" ON)
 
 # DEFAULT RELEASE
 if (NOT EXISTS ${CMAKE_BINARY_DIR}/CMakeCache.txt)
@@ -268,8 +268,7 @@ else()
   message(WARNING "rmagine::vulkan not found -- rmagine_vulkan_map_system/rmagine_vulkan_sensor_system will not be built.")
 endif()
 
-# Ground Truth Localization Node (optional; the upstream code uses deprecated
-# tf2 header names that are not available on ROS 2 Lyrical).
+# Ground Truth Localization Node
 if(RMAGINE_GAZEBO_PLUGINS_BUILD_GT_LOCALIZATION)
   add_library(gt_localization SHARED
    src/ros/gt_localization.cpp)
@@ -279,12 +278,13 @@ if(RMAGINE_GAZEBO_PLUGINS_BUILD_GT_LOCALIZATION)
      $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
      $<INSTALL_INTERFACE:include>)
 
-  ament_target_dependencies(gt_localization
-    rclcpp
-    rclcpp_components
-    geometry_msgs
-    tf2_ros
-    tf2_geometry_msgs
+  target_link_libraries(gt_localization
+    rclcpp::rclcpp
+    rclcpp_components::component
+    geometry_msgs::geometry_msgs
+    tf2_ros::tf2_ros
+    tf2_geometry_msgs::tf2_geometry_msgs
+    tf2_msgs::tf2_msgs
   )
 
   rclcpp_components_register_node(gt_localization

@@ -193,8 +193,8 @@
 
   <gazebo>
     <plugin
-        filename="libignition-gazebo-diff-drive-system.so"
-        name="ignition::gazebo::systems::DiffDrive">
+        filename="gz-sim-diff-drive-system"
+        name="gz::sim::systems::DiffDrive">
 
       <num_wheel_pairs>2</num_wheel_pairs>
       <!-- wheels0 -->
@@ -218,29 +218,29 @@
 
   <gazebo>
     <plugin
-      filename="libignition-gazebo-joint-state-publisher-system.so"
-      name="ignition::gazebo::systems::JointStatePublisher">
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
       <joint_name>right_front_wheel</joint_name>
       <topic>/model/robot/joint_states</topic>
     </plugin>
 
     <plugin
-      filename="libignition-gazebo-joint-state-publisher-system.so"
-      name="ignition::gazebo::systems::JointStatePublisher">
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
       <joint_name>left_front_wheel</joint_name>
       <topic>/model/robot/joint_states</topic>
     </plugin>
 
     <plugin
-      filename="libignition-gazebo-joint-state-publisher-system.so"
-      name="ignition::gazebo::systems::JointStatePublisher">
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
       <joint_name>right_rear_wheel</joint_name>
       <topic>/model/robot/joint_states</topic>
     </plugin>
 
     <plugin
-      filename="libignition-gazebo-joint-state-publisher-system.so"
-      name="ignition::gazebo::systems::JointStatePublisher">
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
       <joint_name>left_rear_wheel</joint_name>
       <topic>/model/robot/joint_states</topic>
     </plugin>
@@ -249,11 +249,13 @@
 
   <gazebo>
     <plugin
-      filename="ignition-gazebo-pose-publisher-system"
+      filename="gz-sim-pose-publisher-system"
       name="gz::sim::systems::PosePublisher">
       <use_pose_vector_msg>true</use_pose_vector_msg>
       <publish_nested_model_pose>true</publish_nested_model_pose>
       <static_publisher>true</static_publisher>
+      <update_frequency>50</update_frequency>
+      <static_update_frequency>50</static_update_frequency>
     </plugin>
   </gazebo>
 

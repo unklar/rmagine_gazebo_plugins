@@ -4,7 +4,7 @@
   direction: GZ_TO_ROS
 
 - ros_topic_name: "/odom"
-  gz_topic_name: "model/robot/odometry"
+  gz_topic_name: "/model/robot/odometry"
   ros_type_name: "nav_msgs/msg/Odometry"
   gz_type_name: "gz.msgs.Odometry"
   direction: GZ_TO_ROS
@@ -35,14 +35,22 @@
 
 # GT Poses
 - ros_topic_name: "/tf_gt"
-  gz_topic_name: "model/robot/pose_static"
+  gz_topic_name: "/robot/pose_static"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+# Gazebo 8/Harmonic publishes the same pose on the model-namespaced topic;
+# one of these two is the active publisher depending on the Gazebo version.
+- ros_topic_name: "/tf_gt"
+  gz_topic_name: "/model/robot/pose_static"
   ros_type_name: "tf2_msgs/msg/TFMessage"
   gz_type_name: "gz.msgs.Pose_V"
   direction: GZ_TO_ROS
 
 # DiffDrive Odom TF
 - ros_topic_name: "/tf_odom"
-  gz_topic_name: "model/robot/tf_odom"
+  gz_topic_name: "/model/robot/tf_odom"
   ros_type_name: "tf2_msgs/msg/TFMessage"
   gz_type_name: "gz.msgs.Pose_V"
   direction: GZ_TO_ROS
