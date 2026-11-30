@@ -21,6 +21,7 @@
 
 #include "rmagine_gazebo_plugins/gz/optix_map_registry.hpp"
 #include "rmagine_gazebo_plugins/gz/sensor_model_publish.hpp"
+#include "rmagine_gazebo_plugins/gz/sensor_noise_config.hpp"
 
 namespace rmagine_gazebo_plugins
 {
@@ -214,46 +215,24 @@ void RmagineOptixSensorInstance::Load(
     // (repeated <noise> elements directly under the sensor, not nested
     // under a <ray> wrapper like Classic did), matching every other SDF
     // element here.
-    if(_sdf->HasElement("noise"))
+    for(const auto &spec : LoadNoiseSpecs(_sdf))
     {
-      auto sdf_mut = const_cast<sdf::Element*>(_sdf.get());
-      auto noiseElem = sdf_mut->GetElement("noise");
-      while(noiseElem)
+      switch(spec.type)
       {
-        const std::string noise_type = noiseElem->Get<std::string>("type");
-        if(noise_type == "gaussian")
-        {
-          float mean = 0.0f;
-          if(noiseElem->HasElement("mean"))
-          {
-            mean = noiseElem->Get<float>("mean");
-          }
-          const float stddev = noiseElem->Get<float>("stddev");
-          noise_models_.push_back(std::make_shared<rmagine::GaussianNoiseCuda>(mean, stddev));
-        } else if(noise_type == "uniform_dust") {
-          const float hit_prob = noiseElem->Get<float>("hit_prob");
-          const float return_prob = noiseElem->Get<float>("return_prob");
+        case NoiseType::Gaussian:
           noise_models_.push_back(
-            std::make_shared<rmagine::UniformDustNoiseCuda>(hit_prob, return_prob));
-        } else if(noise_type == "rel_gaussian") {
-          float mean = 0.0f;
-          if(noiseElem->HasElement("mean"))
-          {
-            mean = noiseElem->Get<float>("mean");
-          }
-          const float stddev = noiseElem->Get<float>("stddev");
-          float range_exp = 1.0f;
-          if(noiseElem->HasElement("range_exp"))
-          {
-            range_exp = noiseElem->Get<float>("range_exp");
-          }
+            std::make_shared<rmagine::GaussianNoiseCuda>(spec.mean, spec.stddev));
+          break;
+        case NoiseType::UniformDust:
           noise_models_.push_back(
-            std::make_shared<rmagine::RelGaussianNoiseCuda>(mean, stddev, range_exp));
-        } else {
-          std::cerr << "[RmagineOptixSensorInstance] Unknown noise type '" << noise_type
-                    << "' -- skipping." << std::endl;
-        }
-        noiseElem = noiseElem->GetNextElement("noise");
+            std::make_shared<rmagine::UniformDustNoiseCuda>(
+              spec.hit_prob, spec.return_prob));
+          break;
+        case NoiseType::RelGaussian:
+          noise_models_.push_back(
+            std::make_shared<rmagine::RelGaussianNoiseCuda>(
+              spec.mean, spec.stddev, spec.range_exp));
+          break;
       }
     }
 

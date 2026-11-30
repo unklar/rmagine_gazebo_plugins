@@ -30,12 +30,14 @@ FIXTURE_NAMES = {
     "plane": "plane_fixture.json",
     "heightmap": "heightmap_fixture.json",
     "ignore_link": "ignore_link_fixture.json",
+    "embree_noise": "embree_noise_fixture.json",
     "optix_baseline": "optix_baseline_fixture.json",
     "optix_dynamic": "optix_dynamic_fixture.json",
     "optix_noise": "optix_noise_fixture.json",
     "optix_multi": "optix_multi_fixture.json",
     "vulkan_baseline": "vulkan_baseline_fixture.json",
     "vulkan_dynamic": "vulkan_dynamic_fixture.json",
+    "vulkan_noise": "vulkan_noise_fixture.json",
     "vertical": "vertical_fixture.json",
     "zombie": "zombie_fixture.json",
 }
@@ -49,6 +51,7 @@ WORLD_NAMES = {
     "plane": "gz_embree_plane.sdf",
     "heightmap": "gz_embree_heightmap.sdf",
     "ignore_link": "gz_embree_ignore_link.sdf",
+    "embree_noise": "gz_embree_noise.sdf",
     # gz_optix_baseline.sdf/gz_optix_dynamic.sdf already existed on disk
     # before this session -- identical scenes to their embree_baseline/
     # embree_dynamic counterparts (only the plugin filenames differ, see
@@ -64,6 +67,7 @@ WORLD_NAMES = {
     # rmagine_vulkan_map_system/rmagine_vulkan_sensor_system.
     "vulkan_baseline": "gz_vulkan_baseline.sdf",
     "vulkan_dynamic": "gz_vulkan_dynamic.sdf",
+    "vulkan_noise": "gz_vulkan_noise.sdf",
     # Same target_box/sensor_model layout as "baseline" -- see their own
     # world files' comments for what each adds on top of it.
     "vertical": "gz_embree_vertical.sdf",
@@ -83,12 +87,14 @@ EXPECTS_SCAN = {
     "plane": True,
     "heightmap": True,
     "ignore_link": True,
+    "embree_noise": True,
     "optix_baseline": True,
     "optix_dynamic": True,
     "optix_noise": True,
     "optix_multi": True,
     "vulkan_baseline": True,
     "vulkan_dynamic": True,
+    "vulkan_noise": True,
     # phi.size == 9 (a real multi-ring 3D scan) -- LaserScan is only
     # published for a single-ring (2D) spherical model, see
     # PublishLaserScanIfApplicable in sensor_model_publish.hpp.

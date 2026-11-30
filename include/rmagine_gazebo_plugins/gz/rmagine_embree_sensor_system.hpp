@@ -25,6 +25,7 @@
 #include <rmagine/types/sensor_models.h>
 
 #include "rmagine_gazebo_plugins/gz/sensor_model_config.hpp"
+#include "rmagine_gazebo_plugins/gz/sensor_noise.hpp"
 
 namespace rmagine_gazebo_plugins
 {
@@ -119,6 +120,9 @@ private:
   // default; any parsed <output> entries follow.
   std::vector<gz::transport::Node::Publisher> scan_pubs_;
   std::vector<gz::transport::Node::Publisher> points_pubs_;
+
+  // Empty unless the sensor has <noise>; apply() is skipped entirely then.
+  CpuNoiseChain noise_chain_;
 
   std::chrono::nanoseconds last_pub_time_{0};
   bool has_published_{false};

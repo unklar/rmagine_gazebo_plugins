@@ -18,6 +18,7 @@
 
 #include "rmagine_gazebo_plugins/gz/vulkan_map_registry.hpp"
 #include "rmagine_gazebo_plugins/gz/sensor_model_publish.hpp"
+#include "rmagine_gazebo_plugins/gz/sensor_noise_config.hpp"
 
 namespace rmagine_gazebo_plugins
 {
@@ -81,9 +82,13 @@ void RmagineVulkanSensorInstance::RunAndPublish(
     sim->template simulate<ResT>(Tbm, res_gpu);
   }
 
-  // No noise model support yet -- see the header comment. Download straight
-  // to RAM.
+  // Noise is applied to the downloaded range buffer below. The CPU pass
+  // runs before the normals/IDs are copied so the range buffer stays hot.
   rmagine::Memory<float, rmagine::RAM> ranges = res_gpu.ranges;
+  if(!noise_chain_.empty())
+  {
+    noise_chain_.apply(ranges.raw(), ranges.size());
+  }
   rmagine::Memory<rmagine::Vector, rmagine::RAM> normals = res_gpu.normals;
   rmagine::Memory<unsigned int, rmagine::RAM> object_ids = res_gpu.object_ids;
   rmagine::Memory<unsigned int, rmagine::RAM> face_ids = res_gpu.face_ids;
@@ -242,6 +247,8 @@ void RmagineVulkanSensorInstance::Load(
   {
     points_pubs_.push_back(gz_node_->Advertise<gz::msgs::PointCloudPacked>(topic));
   }
+
+  noise_chain_ = CpuNoiseChain(LoadNoiseSpecs(_sdf));
 
   RefreshSimulator();
 }

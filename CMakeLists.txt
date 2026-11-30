@@ -445,6 +445,13 @@ if(RMAGINE_GAZEBO_PLUGINS_BUILD_TESTING)
       TIMEOUT 120
     )
 
+    ament_add_test(embree_fixture_noise
+      COMMAND bash -c "ros2 run rmagine_gazebo_plugins capture_embree_fixture embree_noise && ros2 run rmagine_gazebo_plugins compare_embree_fixture embree_noise"
+      APPEND_LIBRARY_DIRS "/usr/local/lib"
+      GENERATE_RESULT_FOR_RETURN_CODE_ZERO
+      TIMEOUT 120
+    )
+
     ament_add_test(embree_fixture_vertical
       COMMAND bash -c "ros2 run rmagine_gazebo_plugins capture_embree_fixture vertical && ros2 run rmagine_gazebo_plugins compare_embree_fixture vertical"
       APPEND_LIBRARY_DIRS "/usr/local/lib"
@@ -503,7 +510,25 @@ if(RMAGINE_GAZEBO_PLUGINS_BUILD_TESTING)
         GENERATE_RESULT_FOR_RETURN_CODE_ZERO
         TIMEOUT 180
       )
+
+      ament_add_test(vulkan_fixture_noise
+        COMMAND bash -c "ros2 run rmagine_gazebo_plugins capture_embree_fixture vulkan_noise && ros2 run rmagine_gazebo_plugins compare_embree_fixture vulkan_noise"
+        APPEND_LIBRARY_DIRS "/usr/local/lib"
+        GENERATE_RESULT_FOR_RETURN_CODE_ZERO
+        TIMEOUT 120
+      )
     endif()
+
+    add_executable(test_cpu_noise tests/test_cpu_noise.cpp)
+    target_include_directories(test_cpu_noise PRIVATE include)
+    ament_add_test(cpu_noise
+      COMMAND $<TARGET_FILE:test_cpu_noise>
+      GENERATE_RESULT_FOR_RETURN_CODE_ZERO
+      TIMEOUT 60
+    )
+
+    add_executable(benchmark_cpu_noise tests/benchmark_cpu_noise.cpp)
+    target_include_directories(benchmark_cpu_noise PRIVATE include)
 
     ament_add_test(embree_fixture_mesh_cache
       COMMAND bash -c "ros2 run rmagine_gazebo_plugins check_mesh_cache_fixture"
