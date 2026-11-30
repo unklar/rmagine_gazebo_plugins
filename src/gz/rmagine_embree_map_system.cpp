@@ -412,7 +412,11 @@ rmagine::EmbreeGeometryPtr RmagineEmbreeMapSystem::BuildVisualInstance(
       // actually baked into the transform below.
       const gz::math::Vector3d normal = plane->Normal().Normalized();
       gz::math::Quaterniond normal_rot;
+      #if RMAGINE_GZ_IGNITION_ERA
       normal_rot.From2Axes(gz::math::Vector3d(0, 0, 1), normal);
+      #else
+      normal_rot.SetFrom2Axes(gz::math::Vector3d(0, 0, 1), normal);
+      #endif
       pose = pose * gz::math::Pose3d(gz::math::Vector3d::Zero, normal_rot);
       auto instance = geom_scene->instantiate();
       instance->setScale(rmagine::Vector3{
@@ -667,7 +671,11 @@ bool RmagineEmbreeMapSystem::SyncPoses(
         {
           const gz::math::Vector3d normal = plane->Normal().Normalized();
           gz::math::Quaterniond normal_rot;
+          #if RMAGINE_GZ_IGNITION_ERA
           normal_rot.From2Axes(gz::math::Vector3d(0, 0, 1), normal);
+          #else
+          normal_rot.SetFrom2Axes(gz::math::Vector3d(0, 0, 1), normal);
+          #endif
           pose = pose * gz::math::Pose3d(gz::math::Vector3d::Zero, normal_rot);
         }
       }

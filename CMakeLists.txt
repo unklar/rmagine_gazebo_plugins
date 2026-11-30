@@ -6,6 +6,7 @@ add_compile_options(-std=c++17)
 set(CMAKE_CXX_STANDARD 17)
 
 option(RMAGINE_GAZEBO_PLUGINS_BUILD_TESTING "Build tests" ON)
+option(RMAGINE_GAZEBO_PLUGINS_BUILD_GT_LOCALIZATION "Build ground-truth localization node" OFF)
 
 # DEFAULT RELEASE
 if (NOT EXISTS ${CMAKE_BINARY_DIR}/CMakeCache.txt)
@@ -17,33 +18,41 @@ endif()
 ## find ament and dependencies
 find_package(ament_cmake REQUIRED)
 
-# Locate the ROS distro's standard Gazebo generation: Harmonic (gz-sim8,
-# Jazzy+) or Fortress (ignition-gazebo6, Humble). Fortress's own packages
-# already ship gz::-namespaced headers identical to Harmonic's (ignition::
-# is kept only as a forwarding compatibility layer on Fortress, confirmed
-# against the actual installed headers, not just docs), so the only thing
-# that differs at the C++ level is the plugin-registration macro; see
-# include/rmagine_gazebo_plugins/gz/gz_compat.hpp.
-find_package(gz-sim8 QUIET)
-if(gz-sim8_FOUND)
-  set(RMAGINE_GZ_SIM gz-sim8)
-  set(RMAGINE_GZ_PLUGIN gz-plugin2)
-  set(RMAGINE_GZ_TRANSPORT gz-transport13)
-  set(RMAGINE_GZ_COMMON gz-common5)
-  set(RMAGINE_GZ_MATH gz-math7)
-  set(RMAGINE_GZ_MSGS gz-msgs10)
-  set(RMAGINE_GZ_RENDERING gz-rendering8)
+# Locate the ROS distro's Gazebo generation. ROS 2 Lyrical uses the versionless
+# vendor packages (gz-sim10 behind gz_sim_vendor), while Jazzy/Harmonic expose
+# gz-sim8 and Humble/Fortress exposes ignition-gazebo6.
+find_package(gz-sim QUIET)
+if(gz-sim_FOUND)
+  set(RMAGINE_GZ_SIM gz-sim)
+  set(RMAGINE_GZ_PLUGIN gz-plugin)
+  set(RMAGINE_GZ_TRANSPORT gz-transport)
+  set(RMAGINE_GZ_COMMON gz-common)
+  set(RMAGINE_GZ_MATH gz-math)
+  set(RMAGINE_GZ_MSGS gz-msgs)
+  set(RMAGINE_GZ_RENDERING gz-rendering)
   set(RMAGINE_GZ_IGNITION_ERA 0)
 else()
-  find_package(ignition-gazebo6 REQUIRED)
-  set(RMAGINE_GZ_SIM ignition-gazebo6)
-  set(RMAGINE_GZ_PLUGIN ignition-plugin1)
-  set(RMAGINE_GZ_TRANSPORT ignition-transport11)
-  set(RMAGINE_GZ_COMMON ignition-common4)
-  set(RMAGINE_GZ_MATH ignition-math6)
-  set(RMAGINE_GZ_MSGS ignition-msgs8)
-  set(RMAGINE_GZ_RENDERING ignition-rendering6)
-  set(RMAGINE_GZ_IGNITION_ERA 1)
+  find_package(gz-sim8 QUIET)
+  if(gz-sim8_FOUND)
+    set(RMAGINE_GZ_SIM gz-sim8)
+    set(RMAGINE_GZ_PLUGIN gz-plugin2)
+    set(RMAGINE_GZ_TRANSPORT gz-transport13)
+    set(RMAGINE_GZ_COMMON gz-common5)
+    set(RMAGINE_GZ_MATH gz-math7)
+    set(RMAGINE_GZ_MSGS gz-msgs10)
+    set(RMAGINE_GZ_RENDERING gz-rendering8)
+    set(RMAGINE_GZ_IGNITION_ERA 0)
+  else()
+    find_package(ignition-gazebo6 REQUIRED)
+    set(RMAGINE_GZ_SIM ignition-gazebo6)
+    set(RMAGINE_GZ_PLUGIN ignition-plugin1)
+    set(RMAGINE_GZ_TRANSPORT ignition-transport11)
+    set(RMAGINE_GZ_COMMON ignition-common4)
+    set(RMAGINE_GZ_MATH ignition-math6)
+    set(RMAGINE_GZ_MSGS ignition-msgs8)
+    set(RMAGINE_GZ_RENDERING ignition-rendering6)
+    set(RMAGINE_GZ_IGNITION_ERA 1)
+  endif()
 endif()
 
 find_package(${RMAGINE_GZ_PLUGIN} REQUIRED)
@@ -259,32 +268,35 @@ else()
   message(WARNING "rmagine::vulkan not found -- rmagine_vulkan_map_system/rmagine_vulkan_sensor_system will not be built.")
 endif()
 
-# Ground Truth Localization Node
-add_library(gt_localization SHARED
- src/ros/gt_localization.cpp)
+# Ground Truth Localization Node (optional; the upstream code uses deprecated
+# tf2 header names that are not available on ROS 2 Lyrical).
+if(RMAGINE_GAZEBO_PLUGINS_BUILD_GT_LOCALIZATION)
+  add_library(gt_localization SHARED
+   src/ros/gt_localization.cpp)
 
-target_include_directories(gt_localization
- PRIVATE
-   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-   $<INSTALL_INTERFACE:include>)
+  target_include_directories(gt_localization
+   PRIVATE
+     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+     $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(gt_localization 
-  rclcpp
-  rclcpp_components
-  geometry_msgs
-  tf2_ros
-  tf2_geometry_msgs
-)
+  ament_target_dependencies(gt_localization
+    rclcpp
+    rclcpp_components
+    geometry_msgs
+    tf2_ros
+    tf2_geometry_msgs
+  )
 
-rclcpp_components_register_node(gt_localization
-  PLUGIN "rmagine_gazebo_plugins::GTLocalizationNode"
-  EXECUTABLE gt_localization_node)
+  rclcpp_components_register_node(gt_localization
+    PLUGIN "rmagine_gazebo_plugins::GTLocalizationNode"
+    EXECUTABLE gt_localization_node)
 
-install(TARGETS gt_localization 
-  ARCHIVE DESTINATION lib
-  LIBRARY DESTINATION lib
-  RUNTIME DESTINATION bin
-)
+  install(TARGETS gt_localization
+    ARCHIVE DESTINATION lib
+    LIBRARY DESTINATION lib
+    RUNTIME DESTINATION bin
+  )
+endif()
 
 if(RMAGINE_GAZEBO_PLUGINS_BUILD_TESTING)
 

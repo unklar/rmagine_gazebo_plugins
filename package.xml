@@ -55,23 +55,11 @@
        ros_gz_bridge-converted /scan, /points topics); the C++ plugin
        itself is gz-transport-native and has no ROS dependency. -->
   <exec_depend>sensor_msgs_py</exec_depend>
-  <!-- Standard Gazebo per ROS distro: Fortress (ignition-*) on Humble,
-       Harmonic (gz-*) on Jazzy+. See CMakeLists.txt's find_package cascade
-       and include/rmagine_gazebo_plugins/gz/gz_compat.hpp. -->
+  <!-- The Gazebo generation is detected in CMakeLists.txt:
+       versionless vendor packages on ROS 2 Lyrical, gz-sim8 on Harmonic/
+       Jazzy, and ignition-gazebo6 on Humble/Fortress. The ROS Gazebo
+       packages are provided transitively by ros_gz_sim. -->
   <depend condition="$ROS_DISTRO == 'humble'">ignition-gazebo6</depend>
-  <depend condition="$ROS_DISTRO == 'humble'">ignition-plugin</depend>
-  <depend condition="$ROS_DISTRO == 'humble'">ignition-transport11</depend>
-  <depend condition="$ROS_DISTRO == 'humble'">ignition-common4</depend>
-  <depend condition="$ROS_DISTRO == 'humble'">ignition-math6</depend>
-  <depend condition="$ROS_DISTRO == 'humble'">ignition-msgs8</depend>
-  <depend condition="$ROS_DISTRO == 'humble'">ignition-rendering6</depend>
-  <depend condition="$ROS_DISTRO != 'humble'">gz-sim8</depend>
-  <depend condition="$ROS_DISTRO != 'humble'">gz-plugin2</depend>
-  <depend condition="$ROS_DISTRO != 'humble'">gz-transport13</depend>
-  <depend condition="$ROS_DISTRO != 'humble'">gz-common5</depend>
-  <depend condition="$ROS_DISTRO != 'humble'">gz-math7</depend>
-  <depend condition="$ROS_DISTRO != 'humble'">gz-msgs10</depend>
-  <depend condition="$ROS_DISTRO != 'humble'">gz-rendering8</depend>
   <depend>ros_gz_bridge</depend>
   <depend>ros_gz_sim</depend>
   <depend>rmagine</depend>
