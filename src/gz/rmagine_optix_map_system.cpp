@@ -734,7 +734,17 @@ void RmagineOptixMapSystem::PostUpdate(
   const auto period = std::chrono::duration_cast<std::chrono::nanoseconds>(
     std::chrono::duration<double>(1.0 / update_rate_limit_));
 
-  if(map_built_ && (sim_now - last_update_check_) < period)
+  // gz-sim clears the "new" and "marked for removal" flags at the end of
+  // every step (SimulationRunner::Step calls ClearNewlyCreatedEntities and
+  // ProcessRemoveEntityRequests), so entities spawned or deleted in a step
+  // where this system is rate-limited away are never reported again. Bypass
+  // the rate limit when such one-tick topology changes are pending; the
+  // limit still throttles pose/geometry synchronization and map commits.
+  const bool topology_pending =
+    _ecm.HasNewEntities() || _ecm.HasEntitiesMarkedForRemoval();
+
+  if(map_built_ && !topology_pending &&
+     (sim_now - last_update_check_) < period)
   {
     return;
   }
