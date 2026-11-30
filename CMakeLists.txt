@@ -287,9 +287,22 @@ if(RMAGINE_GAZEBO_PLUGINS_BUILD_GT_LOCALIZATION)
     tf2_msgs::tf2_msgs
   )
 
-  rclcpp_components_register_node(gt_localization
-    PLUGIN "rmagine_gazebo_plugins::GTLocalizationNode"
-    EXECUTABLE gt_localization_node)
+  # The demo launches a direct node instead of a class_loader-generated
+  # component executable. That avoids dlopen() depending on the package's
+  # LD_LIBRARY_PATH hook being freshly sourced. The direct executable links
+  # the component library and finds it through $ORIGIN/..
+  add_executable(gt_localization_node src/ros/gt_localization_main.cpp)
+  target_link_libraries(gt_localization_node
+    gt_localization
+    rclcpp::rclcpp
+  )
+  set_property(TARGET gt_localization_node APPEND PROPERTY
+    BUILD_RPATH "$ORIGIN;$ORIGIN/..")
+  set_property(TARGET gt_localization_node APPEND PROPERTY
+    INSTALL_RPATH "$ORIGIN/..")
+  install(TARGETS gt_localization_node
+    RUNTIME DESTINATION lib/${PROJECT_NAME}
+  )
 
   install(TARGETS gt_localization
     ARCHIVE DESTINATION lib
