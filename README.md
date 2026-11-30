@@ -26,7 +26,7 @@ Conceptually, two kinds of plugins work together, one pair per backend (Embree/C
 Currently supported rmagine backends are
 - **embree**: Intel Embree-based. Runs smoothly even on low-end hardware
 - **optix**: Ultra-fast hardware-accelerated lidar simulation. Requires your system to be compatible with Nvidia CUDA and OptiX
-- **vulkan**: Hardware-accelerated lidar simulation on any Vulkan-ray-tracing-capable GPU (not limited to Nvidia/CUDA). No noise model support yet (only OptiX has that currently).
+- **vulkan**: Hardware-accelerated lidar simulation on any Vulkan-ray-tracing-capable GPU (not limited to Nvidia/CUDA). Noise models run on the CPU after the range download.
 
 See [Architecture](#architecture) for the technical details.
 
@@ -362,9 +362,9 @@ rays:
 </details>
 
 <details>
-<summary><strong>Noise</strong> (OptiX/GPU sensor system only -- not yet available on Vulkan)</summary>
+<summary><strong>Noise</strong> (all three backends)</summary>
 
-Repeatable `<noise>` elements, applied in order to the simulated ranges (in VRAM, before download):
+Repeatable `<noise>` elements, applied in order to the simulated ranges:
 
 ```xml
 <noise>
@@ -383,6 +383,15 @@ Repeatable `<noise>` elements, applied in order to the simulated ranges (in VRAM
   <return_prob>0.5</return_prob>
 </noise>
 ```
+
+OptiX applies the noise in VRAM before downloading the ranges. Embree and
+Vulkan apply the same models on the CPU: Embree directly to its RAM ranges,
+Vulkan to the range buffer after the device-to-host copy and before the
+normals/IDs are copied. The CPU path uses a stateless hash plus a lazily built
+standard-normal lookup table, and is typically a fraction of a millisecond per
+512x128 scan. With no `<noise>` element the chain is empty: no table is built,
+no allocation or RNG work happens, and the only per-scan cost is one `empty()`
+check.
 
 </details>
 
