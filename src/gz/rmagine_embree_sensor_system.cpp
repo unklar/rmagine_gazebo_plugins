@@ -16,6 +16,7 @@
 
 #include "rmagine_gazebo_plugins/gz/map_registry.hpp"
 #include "rmagine_gazebo_plugins/gz/sensor_model_publish.hpp"
+#include "rmagine_gazebo_plugins/gz/sensor_noise_config.hpp"
 
 namespace rmagine_gazebo_plugins
 {
@@ -85,6 +86,10 @@ void RmagineEmbreeSensorInstance::RunAndPublish(
       lock = std::shared_lock<std::shared_mutex>(*map_mutex_);
     }
     res = sim->template simulate<ResT>(Tbm);
+  }
+  if(!noise_chain_.empty())
+  {
+    noise_chain_.apply(res.ranges.raw(), res.ranges.size());
   }
   auto &ranges = res.ranges;
 
@@ -245,6 +250,8 @@ void RmagineEmbreeSensorInstance::Load(
   {
     points_pubs_.push_back(gz_node_->Advertise<gz::msgs::PointCloudPacked>(topic));
   }
+
+  noise_chain_ = CpuNoiseChain(LoadNoiseSpecs(_sdf));
 
   RefreshSimulator();
 }

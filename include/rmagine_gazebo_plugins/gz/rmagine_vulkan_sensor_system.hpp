@@ -25,6 +25,7 @@
 #include <rmagine/types/sensor_models.h>
 
 #include "rmagine_gazebo_plugins/gz/sensor_model_config.hpp"
+#include "rmagine_gazebo_plugins/gz/sensor_noise.hpp"
 
 namespace rmagine_gazebo_plugins
 {
@@ -34,8 +35,8 @@ namespace rmagine_gazebo_plugins
 // + ros_gz_bridge covers it). Modeled on RmagineOptixSensorInstance's
 // output-param simulate()/device-memory-download shape (Vulkan's
 // SimulatorVulkan API matches OptiX's here, not Embree's simpler RAM-return
-// one) but, like Embree, has no noise model support -- rmagine has no
-// NoiseVulkan equivalent to NoiseCuda yet.
+// one). Noise is applied to the downloaded range buffer with the same CPU
+// chain as Embree.
 class RmagineVulkanSensorInstance
 {
 public:
@@ -90,6 +91,9 @@ private:
   gz::transport::Node *gz_node_{nullptr};
   std::vector<gz::transport::Node::Publisher> scan_pubs_;
   std::vector<gz::transport::Node::Publisher> points_pubs_;
+
+  // Empty unless the sensor has <noise>; apply() is skipped entirely then.
+  CpuNoiseChain noise_chain_;
 
   std::chrono::nanoseconds last_pub_time_{0};
   bool has_published_{false};
